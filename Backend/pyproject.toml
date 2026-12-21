@@ -29,4 +29,4 @@ build-backend = "uv_build"
 
 
 [tool.vercel]
-entrypoint = "backend.main:app"
+entrypoint = "src.backend.main:app"
