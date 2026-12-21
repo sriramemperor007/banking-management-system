@@ -8,25 +8,33 @@ from sqlalchemy.exc import IntegrityError
 from fastapi.security import OAuth2PasswordRequestForm
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
+import os
 
 from .database import get_db
 from .models import Customer, Account, Transaction, User, AuditLog
-from .schemas import CustomerCreate, CustomerRead, AccountCreate, AccountRead, DepositCreate, WithdrawalCreate, TransactionRead, TransferCreate, CustomerUpdate, AccountUpdate, Token, StaffUserCreate, StaffUserRead, StaffUserRoleUpdate, PasswordChange, AuditLogRead, AuditLogPageRead, TransactionReversalCreate
+from .schemas import CustomerCreate, CustomerRead, AccountCreate, AccountRead, DepositCreate, WithdrawalCreate, TransactionRead, TransferCreate, CustomerUpdate, AccountUpdate, Token, StaffUserCreate, StaffUserRead, StaffUserRoleUpdate, PasswordChange, AuditLogPageRead, TransactionReversalCreate
 from .security import create_access_token, verify_password, get_current_user, require_admin, hash_password
 
 INDIA_TIMEZONE = ZoneInfo("Asia/Kolkata")
 
 app = FastAPI(title="Banking System App")
 
+frontend_origin = os.getenv("FRONTEND_ORIGIN")
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if frontend_origin:
+    allowed_origins.append(frontend_origin.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
 @app.post(
